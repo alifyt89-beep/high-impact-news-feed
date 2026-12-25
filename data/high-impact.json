@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "timeUtc": "2026-12-28T13:30:00.000Z",
+    "currency": "USD",
+    "title": "Non-Farm Employment Change",
+    "impact": "High"
+  },
+  {
+    "timeUtc": "2026-12-30T19:00:00.000Z",
+    "currency": "USD",
+    "title": "FOMC Meeting Minutes",
+    "impact": "High"
+  }
+]
