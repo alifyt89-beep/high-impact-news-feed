@@ -1,26 +1,27 @@
 import json
 import os
-import urllib.request
-import urllib.error
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from curl_cffi import requests
 
-JSON_URL = "https://faireconomy.media"
-XML_URL = "https://faireconomy.media"
+BASE_HOST = "https://" + "nfs.faireconomy.media"
+JSON_URL = BASE_HOST + "/ff_calendar_thisweek.json"
+XML_URL = BASE_HOST + "/ff_calendar_thisweek.xml"
 OUTPUT_PATH = "data/high_impact_news.json"
-
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    "Accept": "application/json, application/xml, text/plain, */*",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Referer": "https://forexfactory.com",
-}
 
 
 def fetch_url(url: str) -> str:
-    req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=30) as response:
-        return response.read().decode("utf-8-sig")
+    resp = requests.get(
+        url,
+        impersonate="chrome131",
+        timeout=30,
+        headers={
+            "Accept": "application/json, application/xml, text/plain, */*",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
+    )
+    resp.raise_for_status()
+    return resp.text
 
 
 def parse_json_feed(raw_text: str) -> list:
@@ -93,12 +94,8 @@ def main():
         high_impact = parse_json_feed(text)
     except Exception as json_err:
         print(f"JSON feed gagal ({type(json_err).__name__}: {json_err}), mencoba XML feed...")
-        try:
-            text = fetch_url(XML_URL)
-            high_impact = parse_xml_feed(text)
-        except Exception as xml_err:
-            print(f"XML feed juga gagal ({type(xml_err).__name__}: {xml_err})")
-            raise
+        text = fetch_url(XML_URL)
+        high_impact = parse_xml_feed(text)
 
     high_impact.sort(key=lambda x: x["release_epoch_ms"])
 
