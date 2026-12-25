@@ -20,6 +20,9 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Install dependencies
+        run: pip install curl_cffi
+
       - name: Fetch and filter Forex Factory JSON
         run: python scripts/filter_news.py
 
