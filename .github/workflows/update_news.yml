@@ -1,0 +1,36 @@
+name: Update High Impact Economic News
+
+on:
+  schedule:
+    - cron: "0 22 * * *" # 05:00 WIB setiap hari
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch and filter Forex Factory JSON
+        run: python scripts/filter_news.py
+
+      - name: Commit and push updated JSON
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@github.com"
+          git add data/high_impact_news.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: update high impact economic news"
+            git push
+          fi
